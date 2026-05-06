@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>MSFS Airport Linker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #eee; padding: 24px; }
+    h1 { font-size: 20px; margin-bottom: 16px; color: #00d4ff; }
+    .section { background: #16213e; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    label { display: block; font-size: 12px; color: #aaa; margin-bottom: 4px; }
+    input { width: 100%; padding: 8px; border: 1px solid #333; border-radius: 4px; background: #0f3460; color: #fff; margin-bottom: 12px; }
+    button { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    .btn-save { background: #444; color: #fff; }
+    .btn-sync { background: #00d4ff; color: #000; font-size: 16px; width: 100%; }
+    .btn-sync:hover { background: #00b8e6; }
+    #status { margin-top: 12px; padding: 12px; border-radius: 4px; font-size: 13px; white-space: pre-wrap; display: none; }
+    .success { background: #0a3d0a; border: 1px solid #1a7a1a; }
+    .error { background: #3d0a0a; border: 1px solid #7a1a1a; }
+  </style>
+</head>
+<body>
+  <h1>✈️ MSFS Airport Linker</h1>
+
+  <div class="section">
+    <label>SimBrief Pilot ID</label>
+    <input id="simbriefId" placeholder="e.g. 123456">
+    <label>Community Folder Path</label>
+    <input id="communityFolder" placeholder="e.g. C:\Users\You\AppData\Local\Packages\...\Community">
+    <label>Addon Airports Folder Path</label>
+    <input id="addonAirportsFolder" placeholder="e.g. D:\MSFS Addons\Airports">
+    <button class="btn-save" onclick="saveSettings()">Save Settings</button>
+  </div>
+
+  <div class="section">
+    <button class="btn-sync" onclick="sync()">🔄 Fetch Plan & Sync Airports</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    window.api.getSettings().then(s => {
+      $('simbriefId').value = s.simbriefId || '';
+      $('communityFolder').value = s.communityFolder || '';
+      $('addonAirportsFolder').value = s.addonAirportsFolder || '';
+    });
+
+    async function saveSettings() {
+      await window.api.saveSettings({
+        simbriefId: $('simbriefId').value.trim(),
+        communityFolder: $('communityFolder').value.trim(),
+        addonAirportsFolder: $('addonAirportsFolder').value.trim()
+      });
+      showStatus('Settings saved!', false);
+    }
+
+    async function sync() {
+      showStatus('Fetching flight plan...', false);
+      const result = await window.api.syncAirports();
+      if (result.error) {
+        showStatus(result.error, true);
+      } else {
+        const msg = `Flight: ${result.departure} → ${result.arrival}\n` +
+          `Added: ${result.added.length ? result.added.join(', ') : 'none'}\n` +
+          `Removed: ${result.removed.length ? result.removed.join(', ') : 'none'}`;
+        showStatus(msg, false);
+      }
+    }
+
+    function showStatus(msg, isError) {
+      const el = $('status');
+      el.textContent = msg;
+      el.className = isError ? 'error' : 'success';
+      el.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

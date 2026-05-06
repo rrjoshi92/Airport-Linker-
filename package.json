@@ -1,0 +1,15 @@
+{
+  "name": "msfs-airport-linker",
+  "version": "1.0.0",
+  "description": "MSFS2024 Airport Addon Linker - Links SimBrief flight plan airports to Community folder",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.msfs.airport-linker",
+    "productName": "MSFS Airport Linker",
+    "win": { "target": "nsis" }
+  }
+}
